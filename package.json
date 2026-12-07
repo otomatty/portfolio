@@ -11,6 +11,7 @@
     "typecheck": "astro check",
     "lhci": "node ./scripts/lhci.mjs",
     "gen:tech-icons": "bun ./scripts/gen-tech-icons.mjs",
+    "ledger:check": "bun ./scripts/check-repo-ledger.ts",
     "generate-types": "wrangler types",
     "deploy": "astro build && wrangler deploy"
   },

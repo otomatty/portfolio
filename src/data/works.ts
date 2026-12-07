@@ -243,7 +243,8 @@ export const works: Work[] = [
     description: '研修課題の提出物を、評価基準とお手本コードに基づいて LLM でレビュー',
     category: 'internal',
     status: 'published',
-    stage: 'production',
+    stage: 'poc',
+    stageNote: '検証用の MVP として動かしている。今は使っていない',
     period: { start: '2026-05' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -325,7 +326,7 @@ export const works: Work[] = [
     role: '要件定義〜保守（1 名）',
     thumbnail: '/images/works/printing-erp.webp',
     technologies: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'RAG', 'GCP Translation API', 'PayPay API', 'Resend'],
-    github_url: 'https://github.com/otomatty/printing-erp',
+    github_url: null,
     website_url: null,
     goal: '見積もり対応と入稿の手間を減らし、HP から受注までをひとつながりにする。',
     approach: [
