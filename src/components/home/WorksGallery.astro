@@ -1,6 +1,6 @@
 ---
 import SectionLabel from '@/components/common/SectionLabel.astro';
-import { ImpactBlock, KindMark, ImpactValue, TechBadges, WorkFigure } from '@/components/works';
+import { ImpactBlock, KindMark, ImpactValue, StageBadge, TechBadges, WorkFigure } from '@/components/works';
 import { homepageCopy } from '@/data/homepage';
 import { WORK_CATEGORY_LABELS, formatWorkNumber, formatWorkPeriod, getHeadlineImpact } from '@/data/works';
 import type { Work } from '@/types/works';
@@ -77,6 +77,7 @@ const no = (work: Work) => formatWorkNumber(numbers[work.slug]);
                   <span>{no(work)}</span>
                   <span class="text-gold">{WORK_CATEGORY_LABELS[work.category]}</span>
                   <span>{formatWorkPeriod(work.period)}</span>
+                  <StageBadge work={work} />
                   {work.industry && <span>{work.industry}</span>}
                 </p>
                 <h3 class="scene-title">

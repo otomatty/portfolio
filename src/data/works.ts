@@ -1,4 +1,4 @@
-import type { Impact, ImpactKind, Work, WorkCategory } from '@/types/works';
+import type { Impact, ImpactKind, Work, WorkCategory, WorkStage } from '@/types/works';
 
 /**
  * 区分の表示ラベル（並びは絞り込みのタブの順）
@@ -22,6 +22,30 @@ export const IMPACT_KIND_LABELS: Record<ImpactKind, { label: string; description
   target: { label: '目標', description: '計画時に置いた値' },
 };
 
+/**
+ * 開発状態の表示ラベル（並びは絞り込みの順）。人材育成の取り組みは、物ではないので呼び方を変える
+ */
+export const WORK_STAGE_LABELS: Record<WorkStage, string> = {
+  production: '本番運用中',
+  public: '公開中',
+  trial: '試験運用',
+  development: '開発中',
+  poc: 'PoC・検証',
+  delivered: '納品済み',
+  ended: '終了',
+};
+
+export const WORK_STAGES = Object.keys(WORK_STAGE_LABELS) as WorkStage[];
+
+const TRAINING_STAGE_LABELS: Partial<Record<WorkStage, string>> = {
+  production: '実施中',
+  development: '準備中',
+};
+
+/** 実績の開発状態のラベル */
+export const getStageLabel = (work: Pick<Work, 'stage' | 'category'>): string =>
+  (work.category === 'training' ? TRAINING_STAGE_LABELS[work.stage] : undefined) ?? WORK_STAGE_LABELS[work.stage];
+
 /** Cloudflare だけで動かしているアプリのインフラ費 */
 const nearZeroInfra: Impact = { label: 'インフラ費', value: '≈0', unit: '円/月', kind: 'measured', note: 'Cloudflare で運用' };
 
@@ -39,6 +63,7 @@ export const works: Work[] = [
     description: '2 チームの AI 活用を共通の進め方にそろえ、4ヶ月で本番導入から引継ぎまで完遂',
     category: 'client',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2026-07', end: '2026-10' },
     industry: '情報通信（電力サービス開発）',
     role: 'AI-DLC 導入リード',
@@ -83,6 +108,7 @@ export const works: Work[] = [
     description: '専門知識がない営業担当でも、分析結果を意思決定に使えるようにする',
     category: 'client',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2026-05', end: '2026-06' },
     industry: '営業分析',
     role: 'システムエンジニア',
@@ -111,6 +137,7 @@ export const works: Work[] = [
     description: '高頻度で更新される OSS への追随コストを下げ、チームの手を独自機能の開発に回す',
     category: 'client',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2025-07', end: '2026-03' },
     industry: '製造業（自動車）',
     role: 'システムエンジニア（フルスタック）',
@@ -145,6 +172,7 @@ export const works: Work[] = [
     description: '事業部で契約している oVice を自社開発に置き換える仮想オフィス',
     category: 'internal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-09' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -171,6 +199,8 @@ export const works: Work[] = [
     description: 'GAS 製の要員管理システムを作り直し、面談・フォロー・アサインを一元管理',
     category: 'internal',
     status: 'published',
+    stage: 'trial',
+    stageNote: '現場で使っているのは前の版。作り直した版は、切り替えの前',
     period: { start: '2026-06' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -192,6 +222,7 @@ export const works: Work[] = [
     description: '名刺の撮影・読み取りから架電・フォローまでをつなぐ営業向けツール',
     category: 'internal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-07' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -212,6 +243,7 @@ export const works: Work[] = [
     description: '研修課題の提出物を、評価基準とお手本コードに基づいて LLM でレビュー',
     category: 'internal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-05' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -233,6 +265,7 @@ export const works: Work[] = [
     description: '社内で使うツールを、OSS の進め方でチーム開発する育成の取り組み',
     category: 'training',
     status: 'published',
+    stage: 'ended',
     period: { start: '2026-04', end: '2026-08' },
     industry: 'アーシャルデザイン 社内',
     role: '推進・レビュー',
@@ -260,6 +293,8 @@ export const works: Work[] = [
     description: '事業部で使うツールを題材に、実案件に近い経験を積む育成の場',
     category: 'training',
     status: 'published',
+    stage: 'development',
+    stageNote: '第 1 期の募集と選考を終え、2026 年 12 月から始める',
     period: { start: '2026-12' },
     industry: 'アーシャルデザイン 社内',
     role: '運営・メンター',
@@ -284,6 +319,7 @@ export const works: Work[] = [
     description: 'LLM による自動見積もり・CMS 付き ERP・決済付き入稿アプリを一体で開発',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2025-03', end: '2025-06' },
     industry: '製造業（印刷）',
     role: '要件定義〜保守（1 名）',
@@ -308,6 +344,7 @@ export const works: Work[] = [
     description: 'LINE と口頭で集めていたシフト希望を、Web アプリと LINE 通知に一元化',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2025-03', end: '2025-06' },
     industry: '小売・サービス',
     role: '要件定義〜保守（1 名）',
@@ -326,6 +363,7 @@ export const works: Work[] = [
     description: 'Excel 運用の案件進捗・請求管理を Web アプリへ移行',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-11', end: '2024-12' },
     industry: '建設',
     role: '要件定義〜保守（1 名）',
@@ -345,6 +383,7 @@ export const works: Work[] = [
     description: '20 拠点の流通管理システムの操作導線を作り直し、注文時間を短縮',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-09', end: '2025-01' },
     industry: '製造業（食品）',
     role: '要件定義〜運用（1 名）',
@@ -368,6 +407,7 @@ export const works: Work[] = [
     description: '複数のヘッドレス CMS をプロトタイプで比べ、HP リニューアルの技術選定を支援',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-09', end: '2024-12' },
     industry: '商社',
     role: '要件定義〜プロトタイプ（1 名）',
@@ -387,6 +427,7 @@ export const works: Work[] = [
     description: '要件定義を主導し、投資対効果に見合う範囲に開発スコープを絞った',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-08', end: '2024-10' },
     industry: '教育',
     role: 'PM 兼エンジニア（1 名）',
@@ -405,6 +446,7 @@ export const works: Work[] = [
     description: '講師の勤怠集計・給与計算と教材準備の手間をなくした',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2023-04', end: '2024-04' },
     industry: '教育',
     role: '要件定義〜実装（1 名）',
@@ -428,6 +470,7 @@ export const works: Work[] = [
     description: 'ヒアリングから設計・実装・運用アドバイスまで一貫して対応',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2020-11', end: '2022-09' },
     industry: '教育、小売・サービス ほか',
     role: '要件定義〜運用（1 名）',
@@ -449,6 +492,7 @@ export const works: Work[] = [
     description: '香典の記帳・集計・香典返しをまとめて管理できるアプリ',
     category: 'personal',
     status: 'published',
+    stage: 'production',
     period: { start: '2025-01' },
     thumbnail: '/images/works/kouden-thumbnail.webp',
     technologies: ['TypeScript', 'Hono', 'htmx', 'Cloudflare Workers', 'Durable Objects', 'D1', 'Stripe', 'Tailwind CSS'],
@@ -497,6 +541,8 @@ export const works: Work[] = [
     description: '教材・確認クイズ・VS Code での課題と AI の一次レビューをまとめた研修 LMS',
     category: 'personal',
     status: 'published',
+    stage: 'production',
+    stageNote: '招待制',
     period: { start: '2026-05' },
     thumbnail: '/images/works/stella-1.webp',
     screenshots: [
@@ -629,6 +675,7 @@ export const works: Work[] = [
     description: '勤怠・人事・給与計算・経費精算・ワークフローを 1 つにまとめた人事労務アプリ',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/minamo-hr-1.webp',
     screenshots: [
@@ -762,6 +809,7 @@ export const works: Work[] = [
     description: '顔写真で社員を一覧し、評価・配置・サーベイをまとめて扱う人材管理アプリ',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/facette-1.webp',
     screenshots: [
@@ -880,6 +928,7 @@ export const works: Work[] = [
     description: 'Slack と同じ操作感を目指し、Cloudflare だけで動かすチームチャット',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/kaiwa-1.webp',
     screenshots: [
@@ -1020,6 +1069,7 @@ export const works: Work[] = [
     description: 'Linear の考え方を受け継いだ、待ち時間のない日本語の課題管理アプリ',
     category: 'personal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-10' },
     thumbnail: '/images/works/sen-1.webp',
     screenshots: [
@@ -1147,6 +1197,7 @@ export const works: Work[] = [
     description: 'AI-DLC の現在地・成果物・次の承認を、エディターの中で確かめる拡張機能',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-07' },
     thumbnail: '/images/works/andon-for-aidlc-1.webp',
     screenshots: [
@@ -1191,6 +1242,7 @@ export const works: Work[] = [
     description: 'AI が書いた Markdown を検査し、図が主役の日本語の資料にする CLI',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/zukai-1.webp',
     screenshots: [
@@ -1230,10 +1282,11 @@ export const works: Work[] = [
   {
     slug: 'vouch-workflows',
     title: 'Vouch',
-    subtitle: 'AI エージェント向けの開発ワークフロー（開発中）',
+    subtitle: 'AI エージェント向けの開発ワークフロー',
     description: 'AI エージェントの開発を、人の承認と監査ログで仕組みとして守るワークフロー',
     category: 'personal',
     status: 'published',
+    stage: 'poc',
     period: { start: '2026-09', end: '2026-10' },
     technologies: ['TypeScript', 'Node.js', 'Claude Code', 'Codex CLI', 'Cursor', 'JSON Schema', 'GitHub Actions'],
     github_url: 'https://github.com/otomatty/vouch-workflows',
@@ -1266,6 +1319,7 @@ export const works: Work[] = [
     description: '実績を「目指したこと」と「数値」で見せる、Astro 製のポートフォリオ',
     category: 'personal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-01' },
     thumbnail: '/images/works/portfolio-1.webp',
     screenshots: [
@@ -1297,6 +1351,7 @@ export const works: Work[] = [
     description: 'Base UI の上に Material Design 3 を実装し、Tailwind CSS と vanilla-extract で配る React の部品集',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-06' },
     thumbnail: '/images/works/m3-baseui-1.webp',
     screenshots: [
@@ -1340,6 +1395,7 @@ export const works: Work[] = [
     description: 'ロボットに命令と関数を並べて盤面の星を集める、RoboZZle 型のパズル',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10', end: '2026-10' },
     thumbnail: '/images/works/dev-puzzle-1.webp',
     screenshots: [
@@ -1435,10 +1491,12 @@ export const works: Work[] = [
   {
     slug: 'zedi',
     title: 'Zedi',
-    subtitle: 'リンクでつなぐナレッジノート（作り直し中）',
+    subtitle: 'リンクでつなぐナレッジノート',
     description: 'フォルダを作らず、WikiLink でページをつないで知識を育てる共同編集のメモアプリ',
     category: 'personal',
     status: 'published',
+    stage: 'development',
+    stageNote: '作り直しの途中',
     period: { start: '2025-12' },
     thumbnail: '/images/works/zedi-1.webp',
     screenshots: [
@@ -1487,6 +1545,7 @@ export const works: Work[] = [
     description: 'ビルド待ちのすき間に、技術用語をローマ字で打つタイムアタック型のタイピング練習',
     category: 'personal',
     status: 'published',
+    stage: 'ended',
     period: { start: '2025-12', end: '2026-06' },
     thumbnail: '/images/works/typeflow-1.webp',
     screenshots: [
@@ -1526,6 +1585,7 @@ export const works: Work[] = [
     description: '主催していた大船渡もくもく会の公式サイト。日程の案内と参加の申し込みを受け付ける',
     category: 'personal',
     status: 'published',
+    stage: 'ended',
     period: { start: '2024-09', end: '2024-09' },
     thumbnail: '/images/works/ofunato-mokumoku-1.webp',
     screenshots: [
@@ -1560,6 +1620,7 @@ export const works: Work[] = [
     description: 'SES 企業に所属するエンジニアのための LXP（Learning Experience Platform）のプロトタイプ',
     category: 'personal',
     status: 'draft',
+    stage: 'poc',
     period: { start: '2026-01', end: '2026-01' },
     thumbnail: '/images/works/skill-quest-ai-thumbnail.webp',
     technologies: ['TypeScript', 'CSS', 'HTML', 'JavaScript', 'Lovable'],
@@ -1572,6 +1633,7 @@ export const works: Work[] = [
     description: 'Robbozle を Web アプリとして再現したもの',
     category: 'personal',
     status: 'draft',
+    stage: 'poc',
     period: { start: '2026-01', end: '2026-01' },
     thumbnail: '/images/works/robbozle-game.webp',
     technologies: ['TypeScript', 'CSS', 'JavaScript'],
@@ -1584,6 +1646,7 @@ export const works: Work[] = [
     description: 'SES 企業のエンジニアのスキル管理ツールのプロトタイプ',
     category: 'personal',
     status: 'draft',
+    stage: 'poc',
     period: { start: '2025-12', end: '2025-12' },
     thumbnail: '/images/works/career-gems-thumbnail.webp',
     technologies: ['TypeScript', 'CSS', 'HTML', 'JavaScript', 'Lovable'],
@@ -1596,6 +1659,7 @@ export const works: Work[] = [
     description: 'Snano ハッカソンで開発した柿取りマッチングアプリ',
     category: 'personal',
     status: 'draft',
+    stage: 'poc',
     period: { start: '2025-12', end: '2025-12' },
     thumbnail: '/images/works/kaki-map-hero-thumbnail.webp',
     technologies: ['TypeScript', 'CSS', 'HTML', 'JavaScript', 'Lovable'],
@@ -1608,6 +1672,7 @@ export const works: Work[] = [
     description: '紙を簡単に文字起こしして、さまざまなシステムに貼り付けるためのアプリ',
     category: 'personal',
     status: 'draft',
+    stage: 'poc',
     period: { start: '2025-11', end: '2025-11' },
     thumbnail: '/images/works/paper-ocr-tool.webp',
     technologies: ['HTML', 'TypeScript', 'CSS', 'JavaScript'],
@@ -1620,6 +1685,7 @@ export const works: Work[] = [
     description: 'フリーランスの営業導線として、問い合わせ対応と概算見積もりを自動化',
     category: 'personal',
     status: 'draft',
+    stage: 'ended',
     period: { start: '2022-08', end: '2025-06' },
     thumbnail: '/images/works/saedgewell.webp',
     technologies: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS'],

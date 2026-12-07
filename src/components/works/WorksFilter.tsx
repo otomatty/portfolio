@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Work, WorkCategory } from '@/types/works';
-import { WORK_CATEGORIES, WORK_CATEGORY_LABELS, hasMeasuredImpact } from '@/data/works';
+import type { Work, WorkCategory, WorkStage } from '@/types/works';
+import { WORK_CATEGORIES, WORK_CATEGORY_LABELS, WORK_STAGES, WORK_STAGE_LABELS, hasMeasuredImpact } from '@/data/works';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -8,6 +8,7 @@ import { ImpactLegend } from './Impact';
 import { WorkCard } from './WorkCard';
 
 type CategoryFilter = 'all' | WorkCategory;
+type StageFilter = 'all' | WorkStage;
 
 interface WorksFilterProps {
   works: Work[];
@@ -37,16 +38,28 @@ const readCategoryParam = (): CategoryFilter | null => {
   return legacyKinds.get(params.get('kind') ?? '') ?? null;
 };
 
+const isWorkStage = (value: string | null): value is WorkStage =>
+  value !== null && (WORK_STAGES as string[]).includes(value);
+
+/** URL の ?stage= を読む */
+const readStageParam = (): WorkStage | null => {
+  const stage = new URLSearchParams(window.location.search).get('stage');
+  return isWorkStage(stage) ? stage : null;
+};
+
 export const WorksFilter = ({ works, numbers = {} }: WorksFilterProps) => {
   // 動きを減らす設定では、絞り込み時の並び替えと出入りのアニメーションを止める
   const reduceMotion = useReducedMotion() ?? false;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [onlyMeasured, setOnlyMeasured] = useState(false);
+  const [selectedStage, setSelectedStage] = useState<StageFilter>('all');
 
   useEffect(() => {
     const category = readCategoryParam();
     if (category) setSelectedCategory(category);
+    const stage = readStageParam();
+    if (stage) setSelectedStage(stage);
   }, []);
 
   const filteredWorks = useMemo(() => {
@@ -61,12 +74,19 @@ export const WorksFilter = ({ works, numbers = {} }: WorksFilterProps) => {
       const matchesCategory = selectedCategory === 'all' || work.category === selectedCategory;
       const matchesMeasured = !onlyMeasured || hasMeasuredImpact(work);
 
-      return matchesSearch && matchesCategory && matchesMeasured;
+      const matchesStage = selectedStage === 'all' || work.stage === selectedStage;
+
+      return matchesSearch && matchesCategory && matchesMeasured && matchesStage;
     });
-  }, [works, searchQuery, selectedCategory, onlyMeasured]);
+  }, [works, searchQuery, selectedCategory, onlyMeasured, selectedStage]);
 
   const countOf = (category: CategoryFilter) =>
     category === 'all' ? works.length : works.filter((work) => work.category === category).length;
+
+  const stageOptions = WORK_STAGES.map((stage) => ({
+    value: stage,
+    count: works.filter((work) => work.stage === stage).length,
+  })).filter((option) => option.count > 0);
 
   return (
     <div className="grid gap-14">
@@ -99,15 +119,30 @@ export const WorksFilter = ({ works, numbers = {} }: WorksFilterProps) => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-[13px] tracking-[0.04em] text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={onlyMeasured}
-              onChange={(event) => setOnlyMeasured(event.target.checked)}
-              className="size-4 accent-[var(--gold)]"
-            />
-            実測の数値がある実績だけ
-          </label>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-[13px] tracking-[0.04em] text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={onlyMeasured}
+                onChange={(event) => setOnlyMeasured(event.target.checked)}
+                className="size-4 accent-[var(--gold)]"
+              />
+              実測の数値がある実績だけ
+            </label>
+            <select
+              aria-label="開発状態で絞り込む"
+              value={selectedStage}
+              onChange={(event) => setSelectedStage(event.target.value as StageFilter)}
+              className="h-11 rounded-md border border-input bg-transparent px-3 text-[13px] text-foreground"
+            >
+              <option value="all">すべての状態</option>
+              {stageOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {WORK_STAGE_LABELS[option.value]}（{option.count}）
+                </option>
+              ))}
+            </select>
+          </div>
           <ImpactLegend />
         </div>
 
