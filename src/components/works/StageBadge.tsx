@@ -15,6 +15,7 @@ const MARK_CLASSES: Record<WorkStage, string> = {
   development: 'border border-gold',
   poc: 'size-2 border border-dashed border-gold',
   delivered: 'bg-muted-foreground/50',
+  reference: 'border border-dashed border-muted-foreground/60',
   ended: 'bg-muted-foreground/50',
 };
 
