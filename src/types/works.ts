@@ -16,9 +16,10 @@ export type WorkCategory = 'client' | 'internal' | 'training' | 'contract' | 'pe
  * - development: 開発中（動くが、利用者に出していない）
  * - poc: PoC・検証（実現できるかを確かめる段階）
  * - delivered: 納品済み（受託・客先の仕事で、納品や引継ぎをして手を離れた）
+ * - reference: 参考例（受託の進め方を示す例。納品・稼働はしていない）
  * - ended: 終了（止めた、または後継に置き換えた）
  */
-export type WorkStage = 'production' | 'public' | 'trial' | 'development' | 'poc' | 'delivered' | 'ended';
+export type WorkStage = 'production' | 'public' | 'trial' | 'development' | 'poc' | 'delivered' | 'reference' | 'ended';
 
 /**
  * 数値の種類。サイト上では必ずラベルを添えて表示する
