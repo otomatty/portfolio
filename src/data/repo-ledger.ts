@@ -33,7 +33,7 @@ export const repoLedger: RepoLedgerEntry[] = [
   { repo: 'otomatty/andon-for-aidlc', works: ['andon-for-aidlc'] },
   { repo: 'otomatty/book-scanner', works: ['book-scanner'] },
   { repo: 'otomatty/cbcc-tool', excluded: 'broken', note: '非互換を 1 件も検出できない', decidedAt: '2026-11-03' },
-  { repo: 'otomatty/cf-minecraft', pending: '掲載の候補。名前を変えてから載せる', decidedAt: '2026-12-07' },
+  { repo: 'otomatty/cf-minecraft', works: ['edgeblocks'], note: 'Edgeblocks に改名する。リポジトリの名前を変えたら、ここも書き換える' },
   { repo: 'otomatty/dev-puzzle', works: ['dev-puzzle'] },
   { repo: 'otomatty/facette', works: ['facette'] },
   { repo: 'otomatty/hexa-chronicle', excluded: 'experiment', note: '約 8 時間の試作。設計書がない', decidedAt: '2026-12-07' },
