@@ -86,7 +86,7 @@ export const WorksFilter = ({ works, numbers = {} }: WorksFilterProps) => {
   const stageOptions = WORK_STAGES.map((stage) => ({
     value: stage,
     count: works.filter((work) => work.stage === stage).length,
-  })).filter((option) => option.count > 0);
+  })).filter((option) => option.count > 0 || option.value === selectedStage);
 
   return (
     <div className="grid gap-14">
