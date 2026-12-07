@@ -1,4 +1,4 @@
-import type { Impact, ImpactKind, Work, WorkCategory } from '@/types/works';
+import type { Impact, ImpactKind, Work, WorkCategory, WorkStage } from '@/types/works';
 
 /**
  * 区分の表示ラベル（並びは絞り込みのタブの順）
@@ -22,6 +22,30 @@ export const IMPACT_KIND_LABELS: Record<ImpactKind, { label: string; description
   target: { label: '目標', description: '計画時に置いた値' },
 };
 
+/**
+ * 開発状態の表示ラベル（並びは絞り込みの順）。人材育成の取り組みは、物ではないので呼び方を変える
+ */
+export const WORK_STAGE_LABELS: Record<WorkStage, string> = {
+  production: '本番運用中',
+  public: '公開中',
+  trial: '試験運用',
+  development: '開発中',
+  poc: 'PoC・検証',
+  delivered: '納品済み',
+  ended: '終了',
+};
+
+export const WORK_STAGES = Object.keys(WORK_STAGE_LABELS) as WorkStage[];
+
+const TRAINING_STAGE_LABELS: Partial<Record<WorkStage, string>> = {
+  production: '実施中',
+  development: '準備中',
+};
+
+/** 実績の開発状態のラベル */
+export const getStageLabel = (work: Pick<Work, 'stage' | 'category'>): string =>
+  (work.category === 'training' ? TRAINING_STAGE_LABELS[work.stage] : undefined) ?? WORK_STAGE_LABELS[work.stage];
+
 /** Cloudflare だけで動かしているアプリのインフラ費 */
 const nearZeroInfra: Impact = { label: 'インフラ費', value: '≈0', unit: '円/月', kind: 'measured', note: 'Cloudflare で運用' };
 
@@ -39,6 +63,7 @@ export const works: Work[] = [
     description: '2 チームの AI 活用を共通の進め方にそろえ、4ヶ月で本番導入から引継ぎまで完遂',
     category: 'client',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2026-07', end: '2026-10' },
     industry: '情報通信（電力サービス開発）',
     role: 'AI-DLC 導入リード',
@@ -83,6 +108,7 @@ export const works: Work[] = [
     description: '専門知識がない営業担当でも、分析結果を意思決定に使えるようにする',
     category: 'client',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2026-05', end: '2026-06' },
     industry: '営業分析',
     role: 'システムエンジニア',
@@ -111,6 +137,7 @@ export const works: Work[] = [
     description: '高頻度で更新される OSS への追随コストを下げ、チームの手を独自機能の開発に回す',
     category: 'client',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2025-07', end: '2026-03' },
     industry: '製造業（自動車）',
     role: 'システムエンジニア（フルスタック）',
@@ -145,6 +172,7 @@ export const works: Work[] = [
     description: '事業部で契約している oVice を自社開発に置き換える仮想オフィス',
     category: 'internal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-09' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -171,6 +199,8 @@ export const works: Work[] = [
     description: 'GAS 製の要員管理システムを作り直し、面談・フォロー・アサインを一元管理',
     category: 'internal',
     status: 'published',
+    stage: 'trial',
+    stageNote: '現場で使っているのは前の版。作り直した版は、切り替えの前',
     period: { start: '2026-06' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -192,6 +222,7 @@ export const works: Work[] = [
     description: '名刺の撮影・読み取りから架電・フォローまでをつなぐ営業向けツール',
     category: 'internal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-07' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -212,6 +243,8 @@ export const works: Work[] = [
     description: '研修課題の提出物を、評価基準とお手本コードに基づいて LLM でレビュー',
     category: 'internal',
     status: 'published',
+    stage: 'poc',
+    stageNote: '検証用の MVP として動かしている。今は使っていない',
     period: { start: '2026-05' },
     industry: 'アーシャルデザイン 社内',
     role: '設計・開発',
@@ -233,6 +266,7 @@ export const works: Work[] = [
     description: '社内で使うツールを、OSS の進め方でチーム開発する育成の取り組み',
     category: 'training',
     status: 'published',
+    stage: 'ended',
     period: { start: '2026-04', end: '2026-08' },
     industry: 'アーシャルデザイン 社内',
     role: '推進・レビュー',
@@ -260,6 +294,8 @@ export const works: Work[] = [
     description: '事業部で使うツールを題材に、実案件に近い経験を積む育成の場',
     category: 'training',
     status: 'published',
+    stage: 'development',
+    stageNote: '第 1 期の募集と選考を終え、2026 年 12 月から始める',
     period: { start: '2026-12' },
     industry: 'アーシャルデザイン 社内',
     role: '運営・メンター',
@@ -284,12 +320,13 @@ export const works: Work[] = [
     description: 'LLM による自動見積もり・CMS 付き ERP・決済付き入稿アプリを一体で開発',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2025-03', end: '2025-06' },
     industry: '製造業（印刷）',
     role: '要件定義〜保守（1 名）',
     thumbnail: '/images/works/printing-erp.webp',
     technologies: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'RAG', 'GCP Translation API', 'PayPay API', 'Resend'],
-    github_url: 'https://github.com/otomatty/printing-erp',
+    github_url: null,
     website_url: null,
     goal: '見積もり対応と入稿の手間を減らし、HP から受注までをひとつながりにする。',
     approach: [
@@ -308,6 +345,7 @@ export const works: Work[] = [
     description: 'LINE と口頭で集めていたシフト希望を、Web アプリと LINE 通知に一元化',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2025-03', end: '2025-06' },
     industry: '小売・サービス',
     role: '要件定義〜保守（1 名）',
@@ -326,6 +364,7 @@ export const works: Work[] = [
     description: 'Excel 運用の案件進捗・請求管理を Web アプリへ移行',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-11', end: '2024-12' },
     industry: '建設',
     role: '要件定義〜保守（1 名）',
@@ -345,6 +384,7 @@ export const works: Work[] = [
     description: '20 拠点の流通管理システムの操作導線を作り直し、注文時間を短縮',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-09', end: '2025-01' },
     industry: '製造業（食品）',
     role: '要件定義〜運用（1 名）',
@@ -368,6 +408,7 @@ export const works: Work[] = [
     description: '複数のヘッドレス CMS をプロトタイプで比べ、HP リニューアルの技術選定を支援',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-09', end: '2024-12' },
     industry: '商社',
     role: '要件定義〜プロトタイプ（1 名）',
@@ -387,6 +428,7 @@ export const works: Work[] = [
     description: '要件定義を主導し、投資対効果に見合う範囲に開発スコープを絞った',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2024-08', end: '2024-10' },
     industry: '教育',
     role: 'PM 兼エンジニア（1 名）',
@@ -405,6 +447,7 @@ export const works: Work[] = [
     description: '講師の勤怠集計・給与計算と教材準備の手間をなくした',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2023-04', end: '2024-04' },
     industry: '教育',
     role: '要件定義〜実装（1 名）',
@@ -428,6 +471,7 @@ export const works: Work[] = [
     description: 'ヒアリングから設計・実装・運用アドバイスまで一貫して対応',
     category: 'contract',
     status: 'published',
+    stage: 'delivered',
     period: { start: '2020-11', end: '2022-09' },
     industry: '教育、小売・サービス ほか',
     role: '要件定義〜運用（1 名）',
@@ -449,18 +493,46 @@ export const works: Work[] = [
     description: '香典の記帳・集計・香典返しをまとめて管理できるアプリ',
     category: 'personal',
     status: 'published',
+    stage: 'production',
     period: { start: '2025-01' },
     thumbnail: '/images/works/kouden-thumbnail.webp',
-    technologies: ['Next.js', 'TypeScript', 'Supabase', 'Stripe', 'Tailwind CSS'],
+    technologies: ['TypeScript', 'Hono', 'htmx', 'Cloudflare Workers', 'Durable Objects', 'D1', 'Stripe', 'Tailwind CSS'],
     github_url: null,
     website_url: 'https://kouden.app',
-    goal: '葬儀後の香典の記帳・集計・香典返しの手間を減らす。葬儀会社 2 社とギフトショップとの共同開発として始め、権利が戻ってからは個人のプロダクトとして改善を続けている。',
+    goal: '葬儀後の香典の記帳・集計・香典返しの手間を減らす。葬儀会社 2 社とギフトショップとの共同開発として始め、権利が戻ってからは個人のプロダクトとして改善を続けている。2026 年 10 月に Cloudflare Workers の上で作り直し、使われているデータごと移した。',
     approach: [
-      { title: '3 社の業務の流れをまとめるデータモデルと、Supabase の RLS による権限制御を作った' },
-      { title: '香典帳のデータを使ったギフトのおすすめと、Stripe の決済を入れた' },
+      { title: '対象を遺族に絞り、Cloudflare Workers の上で作り直した', detail: '何を作り、何を作らないかの判断を 44 本の設計の記録（ADR）に残してから実装した' },
+      { title: '使われているデータを、照合しながら新しい基盤へ移した', detail: '本番のデータで移行のリハーサルを行い、食い違いが 0 件であることを確かめてから切り替えた' },
+    ],
+    features: [
+      '故人 1 人につき 1 冊の香典帳を作り、香典・供物・供花・弔電を 1 つの台帳に記録する。通夜や四十九日は、冊の中の行事として分ける',
+      'PC では表計算のように続けて入力できる。Excel からの貼り付けと、郵便番号からの住所の入力に対応する',
+      '招待リンク（URL・QR コード）で家族を招くと、ほかの人の入力が数秒で画面に出る。記録ごとに変更の履歴を残す',
+      '同じ差出人と思われる記録を候補として示し、人が選んで 1 人にまとめる',
+      '返礼品のカタログと金額帯のルールから、全員分の香典返しをまとめて提案し、対応の状況を管理する',
+      '芳名一覧・香典返し一覧・宛名一覧の印刷用ページと、Excel の出力',
+      '無料は 1 冊 30 件まで。買い切りの支払い（Stripe Checkout）で件数の上限がなくなる',
+    ],
+    highlights: [
+      { title: '香典帳 1 冊を、Durable Object 1 個にした', detail: 'ほぼすべての操作が 1 冊の中で終わるので、番号の採番・整合性・リアルタイムの配信を、順番に実行するだけで解ける。データが冊ごとに分かれ、ほかの家の記録と混ざらない' },
+      { title: 'リアルタイムでは「何が変わったか」だけを知らせる', detail: 'WebSocket では画面の中身を配らず、各端末が取り直す。閲覧だけの人と編集できる人で見え方が違っても、ふだんの権限チェックがそのまま効く' },
+      { title: '機能を減らした', detail: '権限は固定の 3 つ、招待はリンクだけ、受付の機能は廃止した。登録の主な場面を「葬儀のあとに、家族が香典袋を見ながら入力する」と決め、そこに絞った' },
+      { title: '移行は、何度やり直しても同じ結果になるように作った', detail: '新しい ID を旧い ID から決まった方法で作り、1 件でも食い違えば中止する。公開後に元へ戻すための逆変換のツールも用意した' },
+    ],
+    techFeatures: [
+      { title: 'React を使わず、Hono の JSX でサーバー側で描き、htmx で部分的に更新する', detail: 'ブラウザに送る JavaScript が数十 KB で済み、状態管理のライブラリが要らない' },
+      { title: 'WebSocket Hibernation で、待機中の接続のあいだ Durable Object を起こさない', detail: '冊をまたぐ一覧や検索のためのデータだけを D1 に置く' },
+      { title: 'Google のログイン（OIDC）を自前で実装した', detail: '運営者の画面だけ Cloudflare Access の背後に置き、差出人の個人情報は運営者にも見せない' },
+      { title: 'テストは Workers のランタイムの上で、D1 と Durable Object を含めて走らせる', detail: 'Vitest のテスト 525 件と、Playwright・axe の E2E 12 本' },
     ],
     impacts: [
-      { label: '試験運用で「とても使いやすかった」', value: '93', unit: '%', kind: 'measured' },
+      { label: '試験運用で「とても使いやすかった」', value: '93', unit: '%', kind: 'measured', note: '作り直す前の版' },
+      { label: '移行の照合での食い違い', value: '0', unit: '件', kind: 'measured', note: '利用者 38 人・香典帳 40 冊・香典 908 件' },
+      { label: 'テスト', value: '525', unit: '件', kind: 'measured' },
+    ],
+    basis: [
+      { label: '移行の照合', method: '2026-10-13 のリハーサル。本番のデータの写しを一時環境に 2 回入れ、読み取りだけの照合がすべて通った' },
+      { label: 'テスト', method: 'Vitest のテストケースの数（41 ファイル）' },
     ],
   },
   {
@@ -470,6 +542,8 @@ export const works: Work[] = [
     description: '教材・確認クイズ・VS Code での課題と AI の一次レビューをまとめた研修 LMS',
     category: 'personal',
     status: 'published',
+    stage: 'production',
+    stageNote: '招待制',
     period: { start: '2026-05' },
     thumbnail: '/images/works/stella-1.webp',
     screenshots: [
@@ -602,6 +676,7 @@ export const works: Work[] = [
     description: '勤怠・人事・給与計算・経費精算・ワークフローを 1 つにまとめた人事労務アプリ',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/minamo-hr-1.webp',
     screenshots: [
@@ -735,6 +810,7 @@ export const works: Work[] = [
     description: '顔写真で社員を一覧し、評価・配置・サーベイをまとめて扱う人材管理アプリ',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/facette-1.webp',
     screenshots: [
@@ -853,6 +929,7 @@ export const works: Work[] = [
     description: 'Slack と同じ操作感を目指し、Cloudflare だけで動かすチームチャット',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/kaiwa-1.webp',
     screenshots: [
@@ -993,6 +1070,7 @@ export const works: Work[] = [
     description: 'Linear の考え方を受け継いだ、待ち時間のない日本語の課題管理アプリ',
     category: 'personal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-10' },
     thumbnail: '/images/works/sen-1.webp',
     screenshots: [
@@ -1120,6 +1198,7 @@ export const works: Work[] = [
     description: 'AI-DLC の現在地・成果物・次の承認を、エディターの中で確かめる拡張機能',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-07' },
     thumbnail: '/images/works/andon-for-aidlc-1.webp',
     screenshots: [
@@ -1164,6 +1243,7 @@ export const works: Work[] = [
     description: 'AI が書いた Markdown を検査し、図が主役の日本語の資料にする CLI',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10' },
     thumbnail: '/images/works/zukai-1.webp',
     screenshots: [
@@ -1203,10 +1283,11 @@ export const works: Work[] = [
   {
     slug: 'vouch-workflows',
     title: 'Vouch',
-    subtitle: 'AI エージェント向けの開発ワークフロー（開発中）',
+    subtitle: 'AI エージェント向けの開発ワークフロー',
     description: 'AI エージェントの開発を、人の承認と監査ログで仕組みとして守るワークフロー',
     category: 'personal',
     status: 'published',
+    stage: 'poc',
     period: { start: '2026-09', end: '2026-10' },
     technologies: ['TypeScript', 'Node.js', 'Claude Code', 'Codex CLI', 'Cursor', 'JSON Schema', 'GitHub Actions'],
     github_url: 'https://github.com/otomatty/vouch-workflows',
@@ -1239,6 +1320,7 @@ export const works: Work[] = [
     description: '実績を「目指したこと」と「数値」で見せる、Astro 製のポートフォリオ',
     category: 'personal',
     status: 'published',
+    stage: 'production',
     period: { start: '2026-01' },
     thumbnail: '/images/works/portfolio-1.webp',
     screenshots: [
@@ -1270,6 +1352,7 @@ export const works: Work[] = [
     description: 'Base UI の上に Material Design 3 を実装し、Tailwind CSS と vanilla-extract で配る React の部品集',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-06' },
     thumbnail: '/images/works/m3-baseui-1.webp',
     screenshots: [
@@ -1313,6 +1396,7 @@ export const works: Work[] = [
     description: 'ロボットに命令と関数を並べて盤面の星を集める、RoboZZle 型のパズル',
     category: 'personal',
     status: 'published',
+    stage: 'public',
     period: { start: '2026-10', end: '2026-10' },
     thumbnail: '/images/works/dev-puzzle-1.webp',
     screenshots: [
@@ -1408,10 +1492,12 @@ export const works: Work[] = [
   {
     slug: 'zedi',
     title: 'Zedi',
-    subtitle: 'リンクでつなぐナレッジノート（作り直し中）',
+    subtitle: 'リンクでつなぐナレッジノート',
     description: 'フォルダを作らず、WikiLink でページをつないで知識を育てる共同編集のメモアプリ',
     category: 'personal',
     status: 'published',
+    stage: 'development',
+    stageNote: '作り直しの途中',
     period: { start: '2025-12' },
     thumbnail: '/images/works/zedi-1.webp',
     screenshots: [
@@ -1460,6 +1546,7 @@ export const works: Work[] = [
     description: 'ビルド待ちのすき間に、技術用語をローマ字で打つタイムアタック型のタイピング練習',
     category: 'personal',
     status: 'published',
+    stage: 'ended',
     period: { start: '2025-12', end: '2026-06' },
     thumbnail: '/images/works/typeflow-1.webp',
     screenshots: [
@@ -1499,6 +1586,7 @@ export const works: Work[] = [
     description: '主催していた大船渡もくもく会の公式サイト。日程の案内と参加の申し込みを受け付ける',
     category: 'personal',
     status: 'published',
+    stage: 'ended',
     period: { start: '2024-09', end: '2024-09' },
     thumbnail: '/images/works/ofunato-mokumoku-1.webp',
     screenshots: [
@@ -1523,82 +1611,6 @@ export const works: Work[] = [
       { title: '静的サイトから Google Calendar API と Firestore を直接呼び、配信は Cloudflare Pages だけで済ませた' },
       { title: 'Accordion・Modal・Tabs など 19 種類の UI 部品を、ライブラリを使わずに作った' },
     ],
-  },
-
-  // 非公開にしたもの（docs/02_research/2026_11/github-repos-inventory.md）。
-  // リポジトリを消した・非公開にした・後継に置き換えたため、サイトには出さない
-  {
-    slug: 'skill-quest-ai',
-    title: 'Skill Quest Ai',
-    description: 'SES 企業に所属するエンジニアのための LXP（Learning Experience Platform）のプロトタイプ',
-    category: 'personal',
-    status: 'draft',
-    period: { start: '2026-01', end: '2026-01' },
-    thumbnail: '/images/works/skill-quest-ai-thumbnail.webp',
-    technologies: ['TypeScript', 'CSS', 'HTML', 'JavaScript', 'Lovable'],
-    github_url: 'https://github.com/otomatty/skill-quest-ai',
-    website_url: 'https://growthquest-hub.lovable.app',
-  },
-  {
-    slug: 'robbozle-game',
-    title: 'Robbozle Game',
-    description: 'Robbozle を Web アプリとして再現したもの',
-    category: 'personal',
-    status: 'draft',
-    period: { start: '2026-01', end: '2026-01' },
-    thumbnail: '/images/works/robbozle-game.webp',
-    technologies: ['TypeScript', 'CSS', 'JavaScript'],
-    github_url: 'https://github.com/otomatty/logic-lab.git',
-    website_url: 'https://code-blossom-bot.lovable.app',
-  },
-  {
-    slug: 'career-gems',
-    title: 'Career Gems',
-    description: 'SES 企業のエンジニアのスキル管理ツールのプロトタイプ',
-    category: 'personal',
-    status: 'draft',
-    period: { start: '2025-12', end: '2025-12' },
-    thumbnail: '/images/works/career-gems-thumbnail.webp',
-    technologies: ['TypeScript', 'CSS', 'HTML', 'JavaScript', 'Lovable'],
-    github_url: 'https://github.com/otomatty/career-gems',
-    website_url: 'https://gemini-gems-notes.lovable.app',
-  },
-  {
-    slug: 'kaki-map-hero',
-    title: 'Kaki Map Hero',
-    description: 'Snano ハッカソンで開発した柿取りマッチングアプリ',
-    category: 'personal',
-    status: 'draft',
-    period: { start: '2025-12', end: '2025-12' },
-    thumbnail: '/images/works/kaki-map-hero-thumbnail.webp',
-    technologies: ['TypeScript', 'CSS', 'HTML', 'JavaScript', 'Lovable'],
-    github_url: 'https://github.com/otomatty/kaki-map-hero',
-    website_url: 'https://kaki-map-hero.lovable.app',
-  },
-  {
-    slug: 'paper-ocr-tool',
-    title: 'Paper OCR Tool',
-    description: '紙を簡単に文字起こしして、さまざまなシステムに貼り付けるためのアプリ',
-    category: 'personal',
-    status: 'draft',
-    period: { start: '2025-11', end: '2025-11' },
-    thumbnail: '/images/works/paper-ocr-tool.webp',
-    technologies: ['HTML', 'TypeScript', 'CSS', 'JavaScript'],
-    github_url: 'https://github.com/otomatty/paper-ocr-tool',
-    website_url: 'https://paper-ocr-tool.pages.dev/',
-  },
-  {
-    slug: 'saedgewell',
-    title: 'ポートフォリオ・AI チャットボット・見積もり自動化',
-    description: 'フリーランスの営業導線として、問い合わせ対応と概算見積もりを自動化',
-    category: 'personal',
-    status: 'draft',
-    period: { start: '2022-08', end: '2025-06' },
-    thumbnail: '/images/works/saedgewell.webp',
-    technologies: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS'],
-    github_url: 'https://github.com/otomatty/saedgewell-v2',
-    website_url: 'https://saedgewell.com',
-    goal: '定型の問い合わせ対応を AI チャットボットに任せ、ヒアリングから概算見積もりを出すまでの時間を縮める。',
   },
 ];
 

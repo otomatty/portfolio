@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import PageLayout from '@/layouts/PageLayout.astro';
 import PillLink from '@/components/common/PillLink.astro';
 import SectionLabel from '@/components/common/SectionLabel.astro';
-import { ImpactBlock, ImpactCaption, ImpactValue, TechBadges } from '@/components/works';
+import { ImpactBlock, ImpactCaption, ImpactValue, StageBadge, TechBadges } from '@/components/works';
 import ArchitectureComparison from '@/components/works/ArchitectureComparison.astro';
 import ScreenshotGallery from '@/components/works/ScreenshotGallery.astro';
 import { kanjiNumerals } from '@/data/about';
@@ -13,6 +13,7 @@ import {
   formatWorkNumber,
   formatWorkPeriod,
   getAllWorks,
+  getStageLabel,
   getWorkNumbers,
 } from '@/data/works';
 import type { Work } from '@/types/works';
@@ -36,6 +37,7 @@ const pageUrl = new URL(`/works/${work.slug}`, siteUrl).toString();
 const workLinks = [work.website_url, work.github_url].filter(Boolean);
 
 const meta = [
+  { label: '状態', value: work.stageNote ? `${getStageLabel(work)}（${work.stageNote}）` : getStageLabel(work) },
   { label: '期間', value: formatWorkPeriod(work.period) },
   { label: '体制', value: work.team },
   { label: '役割', value: work.role },
@@ -109,6 +111,7 @@ const pageJsonLd = {
         </a>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <SectionLabel text={`${formatWorkNumber(number)} · ${WORK_CATEGORY_LABELS[work.category]}`} />
+          <StageBadge work={work} />
           {work.masked && (
             <span class="rounded-full border border-foreground/25 px-2.5 py-0.5 text-[11px] tracking-[0.08em] text-muted-foreground">NDA 配慮</span>
           )}

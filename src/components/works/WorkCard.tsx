@@ -1,6 +1,7 @@
 import type { Work } from '@/types/works';
 import { WORK_CATEGORY_LABELS, formatWorkNumber, formatWorkPeriod } from '@/data/works';
 import { ImpactBlock, ImpactValue, KindMark, WorkFigure } from './Impact';
+import { StageBadge } from './StageBadge';
 import { TechBadges } from './TechBadges';
 
 interface WorkCardProps {
@@ -38,6 +39,7 @@ export const WorkCard = ({ work, number }: WorkCardProps) => {
           <span>{formatWorkNumber(number)}</span>
           <span className="text-gold">{WORK_CATEGORY_LABELS[work.category]}</span>
           <span>{formatWorkPeriod(work.period)}</span>
+          <StageBadge work={work} />
         </p>
         <div className="grid gap-2.5">
           <h3 className="text-[1.3rem] font-light leading-snug tracking-[0.08em] transition-colors group-hover:text-gold">

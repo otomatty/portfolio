@@ -9,6 +9,18 @@
 export type WorkCategory = 'client' | 'internal' | 'training' | 'contract' | 'personal';
 
 /**
+ * 開発状態
+ * - production: 本番運用中（実際の利用者が使っている）
+ * - public: 公開中（誰でも触れる・配布している。利用者がいるかは問わない）
+ * - trial: 試験運用（限られた利用者での並行稼働、審査・切り替え待ち）
+ * - development: 開発中（動くが、利用者に出していない）
+ * - poc: PoC・検証（実現できるかを確かめる段階）
+ * - delivered: 納品済み（受託・客先の仕事で、納品や引継ぎをして手を離れた）
+ * - ended: 終了（止めた、または後継に置き換えた）
+ */
+export type WorkStage = 'production' | 'public' | 'trial' | 'development' | 'poc' | 'delivered' | 'ended';
+
+/**
  * 数値の種類。サイト上では必ずラベルを添えて表示する
  * - measured: 実際に測った値
  * - estimated: 単価や人数から計算した見込み
@@ -145,6 +157,10 @@ export interface Work {
   description: string;
   category: WorkCategory;
   status: 'published' | 'draft';
+  /** 開発状態。status（サイトに出すか）とは別に、物がどの段階にあるかを示す */
+  stage: WorkStage;
+  /** 開発状態の補足（例: Cloudflare 版は切り替え前）。詳細ページに出す */
+  stageNote?: string;
   /** 期間（YYYY-MM）。end を省くと継続中 */
   period: { start: string; end?: string };
   /** 業界（例: 情報通信） */

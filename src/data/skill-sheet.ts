@@ -4,7 +4,7 @@
  * SES現場で重視される「案件単位の構造化情報（役割・担当工程・案件規模・
  * 使用技術・期間）」と、技術ごとの習熟度マトリクスを管理します。
  *
- * - 目指したことと成果の数値は、workSlug で紐づく実績（`src/data/works.ts`）から引きます。
+ * - 目指したことと成果の数値は、workSlug で紐づく実績（`src/data/works.ts`）から引きます。案件の時期と実績の今の内容がずれるときは、goal と impactIndexes で選びます。
  * - スキルシートは案件単位の構造化情報に責務を限定し、関心を分離します。
  *
  * 公開範囲: NDA配慮のため、客先案件の企業名は伏せ「業界＋規模＋役割」で表現します。
@@ -52,6 +52,10 @@ export type SkillSheetProject = {
   category?: WorkCategory;
   /** 期間。実績と違う期間にしたいときだけ書く（YYYY-MM、end 未指定は「現在」） */
   period?: { start: string; end?: string };
+  /** 目指したこと。実績と違う文にしたいときだけ書く（例: 作り直す前の受託案件） */
+  goal?: string;
+  /** 使う成果の数値。実績の impacts の位置で指定する。省くと実績の impacts をすべて使う */
+  impactIndexes?: number[];
   /** 業界（例: 情報通信） */
   industry: string;
   /** 案件規模・体制（例: 2 チーム 11 名） */
@@ -235,6 +239,8 @@ export const skillSheetProjects: SkillSheetProject[] = [
     workSlug: 'kouden',
     category: 'contract',
     period: { start: '2025-01', end: '2025-06' },
+    goal: '葬儀後の香典の記帳・集計・香典返しの手間を減らす。葬儀会社 2 社とギフトショップとの共同開発として始め、権利が戻ってからは個人のプロダクトとして改善を続けている。',
+    impactIndexes: [0],
     industry: '小売・サービス（葬祭・ギフト）',
     scale: '1 名（葬儀会社 2 社・ギフトショップとの共同開発）',
     role: '要件定義〜保守',

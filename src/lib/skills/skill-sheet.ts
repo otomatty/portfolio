@@ -48,8 +48,18 @@ export const getSkillSheetProjects = (): SkillSheetProjectView[] =>
       period: project.period ?? work.period,
       category: project.category ?? work.category,
       title: work.subtitle ? `${work.title} — ${work.subtitle}` : work.title,
-      goal: work.goal ?? work.description,
-      impacts: work.impacts ?? [],
+      goal: project.goal ?? work.goal ?? work.description,
+      impacts: project.impactIndexes
+        ? project.impactIndexes.map((index) => {
+            const impact = work.impacts?.[index];
+            if (!impact) {
+              throw new Error(
+                `スキルシートの案件 ${project.id} が参照する実績 ${project.workSlug} に impacts[${index}] がありません`,
+              );
+            }
+            return impact;
+          })
+        : (work.impacts ?? []),
       masked: work.masked ?? false,
     };
   }).sort((a, b) => b.period.start.localeCompare(a.period.start));
